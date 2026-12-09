@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Never commit real firewall configs: they contain password hashes, keys and certificates
+config*.xml
+*-migrated.xml
+backup*.xml
+!testconfigs/*.xml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Test output
+test-results/
+playwright-report/

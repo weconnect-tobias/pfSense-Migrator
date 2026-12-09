@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pfSense Migrator</title>
+<script src="i18n.js"></script>
+<script src="lang/en.js"></script>
+<script src="lang/sv.js"></script>
+<script src="lang/nb.js"></script>
+<script src="lang/da.js"></script>
+<script src="lang/fi.js"></script>
+<script src="lang/de.js"></script>
+<script src="lang/fr.js"></script>
+<script src="lang/es.js"></script>
+<script src="lang/it.js"></script>
+<script src="lang/nl.js"></script>
+<script src="lang/pl.js"></script>
+<script src="lang/pt.js"></script>
+<script src="database.js"></script>
+<script src="migrator.js"></script>
+<style>
+  :root { --border:#e2e8f0; --primary:#2563eb; --bg:#f8fafc; --text:#1e293b; --muted:#64748b;
+          --success:#059669; --danger:#dc2626; --warning:#d97706; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 24px; }
+  .container { max-width: 1040px; margin: 0 auto; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px; margin-bottom: 18px; box-shadow: 0 2px 4px rgba(0,0,0,.04); }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  h3 { font-size: .95rem; margin: 0; }
+  .subtitle { color: var(--muted); margin: 0 0 16px; font-size: .9rem; }
+  #dropZone { border: 2px dashed var(--border); border-radius: 10px; padding: 28px; text-align: center; cursor: pointer; color: var(--muted); }
+  #dropZone.over { border-color: var(--primary); background: #eff6ff; }
+  .status { font-size: .8rem; margin-top: 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  label { font-size: .8rem; font-weight: 600; display: block; margin-bottom: 4px; }
+  select, input[type=text], input[type=number] { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: .88rem; background: #fff; }
+  input.small { width: 80px; }
+  .model-info { font-size: .8rem; color: var(--muted); margin-top: 6px; min-height: 1em; }
+  .portlist { font-family: ui-monospace, Menlo, monospace; font-size: .75rem; color: #334155; margin-top: 4px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; flex-wrap: wrap; }
+  .tab { background: none; border: none; padding: 10px 14px; cursor: pointer; font-size: .88rem; color: var(--muted); border-bottom: 2px solid transparent; }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+  .pane { display: none; } .pane.active { display: block; }
+  .group { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px; overflow: hidden; }
+  .group-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #f1f5f9; padding: 10px 14px; }
+  .group-head .src small { color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+  .group-head select { width: 260px; }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  .group table { table-layout: fixed; }
+  .group th:nth-child(1) { width: 24%; } .group th:nth-child(2) { width: 15%; } .group th:nth-child(3) { width: 13%; }
+  .group th:nth-child(4) { width: 10%; } .group th:nth-child(5) { width: 26%; } .group th:nth-child(6) { width: 12%; }
+  th, td { text-align: left; padding: 7px 10px; border-top: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: .72rem; text-transform: uppercase; color: var(--muted); font-weight: 600; background: #fafafa; }
+  code, .mono { font-family: ui-monospace, Menlo, monospace; font-size: .8rem; }
+  .arrow { color: var(--success); font-weight: 600; }
+  .badge { display: inline-block; font-size: .7rem; padding: 1px 7px; border-radius: 10px; background: #e0e7ff; color: #3730a3; margin-left: 4px; }
+  .badge.gray { background: #f1f5f9; color: var(--muted); }
+  .msgs { border-radius: 8px; padding: 12px 16px; margin: 14px 0; font-size: .84rem; }
+  .msgs ul { margin: 4px 0 0; padding-left: 18px; } .msgs li { margin: 3px 0; }
+  .msgs.err { background: #fef2f2; border-left: 4px solid var(--danger); }
+  .msgs.warn { background: #fffbeb; border-left: 4px solid var(--warning); }
+  .msgs.info { background: #f0f9ff; border-left: 4px solid #0284c7; }
+  .msgs.ok { background: #f0fdf4; border-left: 4px solid var(--success); }
+  .btn { background: var(--primary); color: #fff; border: none; padding: 12px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: .9rem; }
+  .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+  .btn.secondary { background: #475569; } .btn.danger { background: var(--danger); } .btn.ok { background: var(--success); }
+  .btn.small { padding: 6px 12px; font-size: .8rem; font-weight: 500; }
+  .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .row-form { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
+  .edit { background: #f8fafc; padding: 12px 14px; display: none; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; overflow: auto; font-size: .75rem; max-height: 420px; }
+  #toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 8px; font-size: .85rem; display: none; max-width: 420px; }
+  .hidden { display: none; }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  #langSelect { width: auto; padding: 6px 8px; font-size: .82rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <div class="head">
+      <h1>pfSense Migrator</h1>
+      <select id="langSelect" aria-label="Language" data-i18n-title="ui.language"></select>
+    </div>
+    <p class="subtitle" data-i18n="ui.subtitle"></p>
+    <div id="dropZone"><span id="dropText" data-i18n-html="ui.drop"></span>
+      <input type="file" id="fileInput" accept=".xml" class="hidden"></div>
+    <div id="dbStatus" class="status"></div>
+    <div id="loadError" class="msgs err hidden"></div>
+  </div>
+
+  <div id="work" class="hidden">
+    <div class="card">
+      <h2 data-i18n="ui.step1"></h2>
+      <div class="grid2">
+        <div>
+          <label for="sourceSelect" data-i18n="ui.source"></label>
+          <select id="sourceSelect"></select>
+          <div id="sourceInfo" class="model-info"></div>
+        </div>
+        <div>
+          <label for="targetSelect" data-i18n="ui.target"></label>
+          <select id="targetSelect"></select>
+          <input type="text" id="customPorts" class="hidden" data-i18n-placeholder="ui.customPh" style="margin-top:8px">
+          <div id="targetInfo" class="model-info"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-pane="pane-map" data-i18n="ui.tabMap"></button>
+        <button class="tab" data-pane="pane-ifaces" data-i18n="ui.tabIfaces"></button>
+        <button class="tab" data-pane="pane-add" data-i18n="ui.tabAdd"></button>
+        <button class="tab" data-pane="pane-purge" style="color:var(--danger)" data-i18n="ui.tabPurge"></button>
+      </div>
+
+      <div id="pane-map" class="pane active">
+        <p class="subtitle" data-i18n="ui.mapIntro"></p>
+        <div id="mapping"></div>
+        <div id="virtualBox"></div>
+        <div id="validation"></div>
+        <div class="actions">
+          <button id="previewBtn" class="btn secondary" data-i18n="ui.preview"></button>
+          <button id="downloadBtn" class="btn"></button>
+        </div>
+        <div id="preview"></div>
+      </div>
+
+      <div id="pane-ifaces" class="pane">
+        <p class="subtitle" data-i18n="ui.ifacesIntro"></p>
+        <div id="ifaceList"></div>
+      </div>
+
+      <div id="pane-add" class="pane">
+        <p class="subtitle" data-i18n="ui.addIntro"></p>
+        <div class="row-form">
+          <div><label data-i18n="ui.name"></label><input type="text" id="addDescr" placeholder="GUEST"></div>
+          <div><label data-i18n="ui.vlanTag"></label><input type="number" id="addTag" min="1" max="4094" placeholder="10"></div>
+          <div><label data-i18n="ui.portSource"></label><select id="addParent"></select></div>
+          <div><label data-i18n="ui.allowRule"></label><select id="addRule"><option value="1" data-i18n="ui.allowYes"></option><option value="" data-i18n="ui.no"></option></select></div>
+        </div>
+        <div class="row-form">
+          <div><label data-i18n="ui.gwIp"></label><input type="text" id="addIp" placeholder="192.168.10.1"></div>
+          <div><label data-i18n="ui.mask"></label><input type="number" id="addMask" value="24" min="8" max="31"></div>
+          <div><label data-i18n="ui.dhcpFrom"></label><input type="text" id="addFrom" placeholder="192.168.10.100"></div>
+          <div><label data-i18n="ui.dhcpTo"></label><input type="text" id="addTo" placeholder="192.168.10.199"></div>
+        </div>
+        <button id="addBtn" class="btn secondary" data-i18n="ui.createVlan"></button>
+      </div>
+
+      <div id="pane-purge" class="pane">
+        <p class="subtitle" data-i18n="ui.purgeIntro"></p>
+        <div class="row-form" style="grid-template-columns: 2fr 1fr;">
+          <select id="purgeSelect"></select>
+          <button id="purgeBtn" class="btn danger" disabled data-i18n="ui.remove"></button>
+        </div>
+        <label style="font-weight:400"><input type="checkbox" id="purgeConfirm"> <span data-i18n="ui.purgeConfirm"></span></label>
+        <div id="purgeResult"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  const M = window.NetgateMigrator;
+  const DB = (typeof remoteDevices !== "undefined" && Array.isArray(remoteDevices)) ? remoteDevices : [];
+  const $ = id => document.getElementById(id);
+  const t = (k, p) => window.I18N.t(k, p);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const state = { doc: null, fileName: "", cfg: null, analysis: null, source: null, target: null, plan: null, detected: [] };
+
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 3500); }
+
+  // ---------- init ----------
+  function renderStatus() {
+    $("dbStatus").innerHTML = DB.length
+      ? "✅ " + esc(t("ui.dbOk", { n: DB.length, v: DB.filter(m => m.verified).length }))
+      : `<span style="color:var(--danger)">⚠️ ${esc(t("ui.dbMissing"))}</span>`;
+  }
+
+  function modelOptions(select, withAuto, withCustom) {
+    const cats = [...new Set(DB.map(d => d.category))];
+    const keep = select.value;
+    let html = withAuto ? `<option value="">${esc(t("ui.unknownSource"))}</option>` : `<option value="">${esc(t("ui.selectModel"))}</option>`;
+    cats.forEach(c => {
+      html += `<optgroup label="${esc(t(c))}">` + DB.filter(d => d.category === c).map(d => `<option value="${d.id}">${esc(d.name)}${d.verified ? "" : " (" + esc(t("ui.unverifiedShort")) + ")"}</option>`).join("") + `</optgroup>`;
+    });
+    if (withCustom) html += `<optgroup label="${esc(t("ui.other"))}"><option value="custom">${esc(t("ui.custom"))}</option></optgroup>`;
+    select.innerHTML = html;
+    select.value = keep;
+  }
+  function modelInfo(m) { return m ? esc(t(m.infoKey || "info.discrete")) : ""; }
+
+  // ---------- language ----------
+  function renderLangSelect() {
+    $("langSelect").innerHTML = window.I18N.list().map(l => `<option value="${l.code}" ${l.code === window.I18N.lang ? "selected" : ""}>${esc(l.name)}</option>`).join("");
+  }
+  function applyLanguage() {
+    renderLangSelect(); renderStatus();
+    modelOptions($("sourceSelect"), true, false);
+    modelOptions($("targetSelect"), false, true);
+    if (state.doc) { renderDropZone(); updateDownloadLabel(); onModelsChanged(false); }
+  }
+  $("langSelect").addEventListener("change", () => { window.I18N.set($("langSelect").value, true); applyLanguage(); });
+  window.I18N.set(window.I18N.detect(), false);
+  applyLanguage();
+
+  // ---------- file loading ----------
+  const dz = $("dropZone");
+  ["dragenter", "dragover"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.remove("over"); }));
+  dz.addEventListener("drop", ev => { if (ev.dataTransfer.files.length) readFile(ev.dataTransfer.files[0]); });
+  dz.addEventListener("click", () => $("fileInput").click());
+  $("fileInput").addEventListener("change", ev => { if (ev.target.files.length) readFile(ev.target.files[0]); });
+
+  function readFile(file) {
+    const r = new FileReader();
+    r.onload = () => loadXml(r.result, file.name);
+    r.readAsText(file);
+  }
+
+  function loadXml(xml, name) {
+    $("loadError").classList.add("hidden");
+    try {
+      const doc = new DOMParser().parseFromString(xml, "text/xml");
+      if (doc.getElementsByTagName("parsererror").length) throw new Error(t("ui.xmlError"));
+      const cfg = M.parseConfig(doc);
+      state.doc = doc; state.fileName = name || "config.xml"; state.plan = null;
+      state.cfg = cfg;
+      state.detected = M.detectModels(cfg, DB);
+      const best = state.detected[0];
+      $("sourceSelect").value = best ? best.model.id : "";
+      renderDropZone();
+      $("work").classList.remove("hidden");
+      updateDownloadLabel();
+      onModelsChanged(true);
+    } catch (e) {
+      $("loadError").textContent = e.message; $("loadError").classList.remove("hidden");
+    }
+  }
+  window.__loadXml = loadXml; // used by tests
+  function renderDropZone() {
+    const cfg = state.cfg;
+    $("dropText").innerHTML = `<span style="color:var(--success);font-weight:600">✓ ${esc(t("ui.loaded", { file: state.fileName }))}</span> <span class="badge gray">pfSense config v${esc(cfg.version || "?")}</span> <span class="badge gray">${esc(t("ui.counts", { i: cfg.interfaces.length, v: cfg.vlans.length }))}</span>`;
+    $("dropText").removeAttribute("data-i18n-html");
+  }
+
+  // ---------- models ----------
+  function currentTarget() {
+    const v = $("targetSelect").value;
+    if (v === "custom") return M.customModel($("customPorts").value);
+    return M.modelById(DB, v);
+  }
+  function portSummary(m) { return m ? m.ports.map(p => `${p.dev}=${p.label}`).join(" · ") : ""; }
+
+  function onModelsChanged(resetPlan) {
+    state.source = M.modelById(DB, $("sourceSelect").value);
+    state.target = currentTarget();
+    $("customPorts").classList.toggle("hidden", $("targetSelect").value !== "custom");
+    const det = state.detected[0];
+    $("sourceInfo").innerHTML = (state.source ? modelInfo(state.source) + `<div class="portlist">${esc(portSummary(state.source))}</div>` : esc(t("ui.portsFromConfig")))
+      + (det && det.model.id === $("sourceSelect").value ? ` <span class="badge">${esc(t("ui.autoDetected"))}</span>` : "");
+    $("targetInfo").innerHTML = state.target ? modelInfo(state.target) + `<div class="portlist">${esc(portSummary(state.target))}</div>` : "";
+    reanalyze(resetPlan);
+  }
+  $("sourceSelect").addEventListener("change", () => onModelsChanged(true));
+  $("targetSelect").addEventListener("change", () => onModelsChanged(true));
+  $("customPorts").addEventListener("input", () => onModelsChanged(true));
+
+  function reanalyze(resetPlan) {
+    state.cfg = M.parseConfig(state.doc);
+    state.analysis = M.analyze(state.cfg, state.source);
+    const fresh = state.target ? M.defaultPlan(state.analysis, state.target) : { portMap: {}, items: {} };
+    if (resetPlan || !state.plan) state.plan = fresh;
+    else { // keep the user's choices for items that still exist
+      state.analysis.items.forEach(it => { if (!state.plan.items[it.key]) state.plan.items[it.key] = fresh.items[it.key]; });
+      Object.keys(state.plan.items).forEach(k => { if (!state.analysis.items.some(it => it.key === k)) delete state.plan.items[k]; });
+    }
+    renderAll();
+  }
+
+  // ---------- rendering ----------
+  function renderAll() { renderMapping(); renderValidation(); renderIfaces(); renderAddPurge(); $("preview").innerHTML = ""; }
+
+  function targetPortOptions(selected) {
+    const tg = state.target;
+    let html = `<option value="">${esc(t("ui.selectPort"))}</option>`;
+    if (tg) html += tg.ports.map(p => `<option value="${esc(p.dev)}" ${p.dev === selected ? "selected" : ""}>${esc(p.label)} (${esc(p.dev)})</option>`).join("");
+    html += `<option value="__keep__" ${selected === "__keep__" ? "selected" : ""}>${esc(t("ui.keep"))}</option>`;
+    return html;
+  }
+
+  function renderMapping() {
+    const a = state.analysis, box = $("mapping");
+    if (!state.target) { box.innerHTML = `<div class="msgs info">${esc(t("ui.chooseTarget"))}</div>`; return; }
+    if (state.target.custom && !state.target.ports.length) { box.innerHTML = `<div class="msgs info">${esc(t("ui.enterPorts"))} <code>igb0, igb1, igb2</code></div>`; return; }
+    let html = "";
+    a.ports.forEach(p => {
+      const its = a.items.filter(it => it.srcPort === p.key);
+      if (!its.length) return;
+      const groupVal = (() => { const vals = [...new Set(its.map(it => state.plan.items[it.key].port))]; return vals.length === 1 ? vals[0] : ""; })();
+      html += `<div class="group"><div class="group-head"><div class="src"><h3>${esc(p.label)} <small>${esc(p.dev)}</small>${p.fromModel ? "" : ` <span class="badge gray">${esc(t("ui.fromConfig"))}</span>`}</h3></div>
+        <div><select data-group="${esc(p.key)}">${targetPortOptions(groupVal)}${groupVal === "" ? `<option value="" selected>${esc(t("ui.mixed"))}</option>` : ""}</select></div></div>
+        <table><tr><th>${esc(t("ui.colIface"))}</th><th>${esc(t("ui.colNow"))}</th><th>${esc(t("ui.colType"))}</th><th>${esc(t("ui.colTag"))}</th><th>${esc(t("ui.colTarget"))}</th><th>${esc(t("ui.colResult"))}</th></tr>`;
+      its.forEach(it => {
+        const ch = state.plan.items[it.key];
+        const tagged = ch.tag !== null && ch.tag !== undefined;
+        const r = M.resolveItem(it, ch, state.target);
+        html += `<tr data-item="${esc(it.key)}">
+          <td><strong>${esc(it.descr)}</strong> ${it.kind === "iface" ? `<span class="badge gray">${esc(it.ifaceId)}</span>` : `<span class="badge gray">${esc(t("ui.unassigned"))}</span>`}${it.ppp ? ` <span class="badge">${esc(it.ppp)}</span>` : ""}</td>
+          <td class="mono">${esc(it.oldDev)}</td>
+          <td><select data-field="type" style="width:110px" ${ch.port === "__keep__" ? "disabled" : ""}><option value="u" ${!tagged ? "selected" : ""}>${esc(t("ui.untagged"))}</option><option value="t" ${tagged ? "selected" : ""}>VLAN</option></select></td>
+          <td><input type="number" class="small" data-field="tag" min="1" max="4094" value="${tagged ? esc(ch.tag) : ""}" ${tagged && ch.port !== "__keep__" ? "" : "disabled"}></td>
+          <td><select data-field="port">${targetPortOptions(ch.port)}</select></td>
+          <td class="mono arrow">${esc(r.dev || "–")}</td></tr>`;
+      });
+      html += `</table></div>`;
+    });
+    box.innerHTML = html || `<div class="msgs info">${esc(t("ui.nothingToMap"))}</div>`;
+    const virt = a.virtual;
+    $("virtualBox").innerHTML = virt.length ? `<div class="msgs info"><strong>${esc(t("ui.notAffected"))}</strong> ${virt.map(v => `${esc(v.descr)} <code>${esc(v.dev)}</code>`).join(", ")}</div>` : "";
+  }
+
+  $("mapping").addEventListener("change", ev => {
+    const el = ev.target;
+    if (el.dataset.group !== undefined) {
+      if (!el.value) return;
+      state.analysis.items.filter(it => it.srcPort === el.dataset.group).forEach(it => state.plan.items[it.key].port = el.value);
+    } else {
+      const row = el.closest("tr[data-item]"); if (!row) return;
+      const ch = state.plan.items[row.dataset.item];
+      const it = state.analysis.items.find(x => x.key === row.dataset.item);
+      if (el.dataset.field === "port") ch.port = el.value;
+      if (el.dataset.field === "type") ch.tag = el.value === "t" ? (it.tag || "") : null;
+      if (el.dataset.field === "tag") ch.tag = el.value === "" ? "" : parseInt(el.value, 10);
+    }
+    renderMapping(); renderValidation(); $("preview").innerHTML = "";
+  });
+
+  function currentValidation() { return state.target ? M.validate(state.cfg, state.analysis, state.plan, state.target, state.source) : { errors: [t("m.selectTarget")], warnings: [], info: [] }; }
+  function list(cls, title, arr) { return arr.length ? `<div class="msgs ${cls}"><strong>${esc(title)}</strong><ul>${arr.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""; }
+  function renderValidation() {
+    const v = currentValidation();
+    $("validation").innerHTML = list("err", t("ui.mustFix"), v.errors) + list("warn", t("ui.warnings"), v.warnings) + list("info", t("ui.goodToKnow"), v.info)
+      + (!v.errors.length ? `<div class="msgs ok"><strong>${esc(t("ui.completeTitle"))}</strong> ${esc(t("ui.completeText"))}</div>` : "");
+    $("downloadBtn").disabled = v.errors.length > 0;
+    $("previewBtn").disabled = v.errors.length > 0;
+  }
+
+  // backup122.xml -> backup122-migrated.xml
+  function migratedName() {
+    const base = (state.fileName || "config.xml").replace(/^.*[\\/]/, "").replace(/\.xml$/i, "") || "config";
+    return base + "-migrated.xml";
+  }
+  function updateDownloadLabel() { $("downloadBtn").textContent = t("ui.download", { file: migratedName() }); }
+
+  function runApply() { return M.applyPlan(state.doc, state.analysis, state.plan, state.target, state.source); }
+
+  $("previewBtn").addEventListener("click", () => {
+    try {
+      const res = runApply();
+      const sect = name => { const el = res.doc.documentElement.querySelector(":scope > " + name); return el ? new XMLSerializer().serializeToString(el) : `<${name}/> (${t("ui.missing")})`; };
+      $("preview").innerHTML = `<h2 style="margin-top:22px">${esc(t("ui.changes"))}</h2>
+        <table><tr><th>${esc(t("ui.colWhat"))}</th><th>${esc(t("ui.colFrom"))}</th><th>${esc(t("ui.colTo"))}</th></tr>${res.changes.map(c => `<tr><td>${esc(c.what)}</td><td class="mono">${esc(c.from)}</td><td class="mono arrow">${esc(c.to)}</td></tr>`).join("")}</table>
+        ${list("warn", t("ui.checkAfter"), res.warnings)}
+        <h2 style="margin-top:22px">${esc(t("ui.afterMigration", { section: "<interfaces>" }))}</h2><pre>${esc(sect("interfaces"))}</pre>
+        <h2>${esc(t("ui.afterMigration", { section: "<vlans>" }))}</h2><pre>${esc(sect("vlans"))}</pre>`;
+    } catch (e) { $("preview").innerHTML = `<div class="msgs err">${esc(e.message)}</div>`; }
+  });
+
+  $("downloadBtn").addEventListener("click", () => {
+    try {
+      const res = runApply();
+      const blob = new Blob([M.serialize(res.doc)], { type: "text/xml" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = migratedName();
+      document.body.appendChild(a); a.click(); a.remove();
+      toast(t("ui.saved", { file: a.download }));
+    } catch (e) { toast(t("ui.error", { msg: e.message })); }
+  });
+
+  // ---------- Interface & DHCP ----------
+  function renderIfaces() {
+    const doc = state.doc;
+    const html = state.cfg.interfaces.map(i => {
+      const dh = doc.querySelector(`pfsense > dhcpd > ${CSS.escape(i.id)}`);
+      const on = !!(dh && dh.querySelector(":scope > enable"));
+      const from = dh ? (dh.querySelector(":scope > range > from") || {}).textContent || "" : "";
+      const to = dh ? (dh.querySelector(":scope > range > to") || {}).textContent || "" : "";
+      return `<div class="group" data-iface="${esc(i.id)}"><div class="group-head"><div><h3>${esc(i.descr)} <span class="badge gray">${esc(i.id)}</span></h3>
+          <div class="mono" style="color:var(--muted)">${esc(i.dev)} · ${esc(i.ipaddr || t("ui.noIp"))}${i.subnet ? "/" + esc(i.subnet) : ""} · DHCP ${esc(on ? t("ui.on") : t("ui.off"))}</div></div>
+          <button class="btn small secondary" data-act="toggle">${esc(t("ui.edit"))}</button></div>
+        <div class="edit"><div class="row-form">
+          <div><label>${esc(t("ui.name"))}</label><input type="text" data-f="descr" value="${esc(i.descr)}"></div>
+          <div><label>${esc(t("ui.ipAddr"))}</label><input type="text" data-f="ipaddr" value="${esc(i.ipaddr)}" placeholder="dhcp"></div>
+          <div><label>${esc(t("ui.mask"))}</label><input type="number" data-f="subnet" value="${esc(i.subnet)}"></div>
+          <div><label>${esc(t("ui.dhcpServer"))}</label><select data-f="dhcp"><option value="">${esc(t("ui.off"))}</option><option value="1" ${on ? "selected" : ""}>${esc(t("ui.on"))}</option></select></div>
+          <div><label>${esc(t("ui.dhcpFrom"))}</label><input type="text" data-f="from" value="${esc(from)}"></div>
+          <div><label>${esc(t("ui.dhcpTo"))}</label><input type="text" data-f="to" value="${esc(to)}"></div>
+        </div><button class="btn small ok" data-act="save">${esc(t("ui.save"))}</button></div></div>`;
+    }).join("");
+    $("ifaceList").innerHTML = html;
+  }
+  $("ifaceList").addEventListener("click", ev => {
+    const btn = ev.target.closest("button[data-act]"); if (!btn) return;
+    const g = btn.closest("[data-iface]");
+    if (btn.dataset.act === "toggle") { const e = g.querySelector(".edit"); e.style.display = e.style.display === "block" ? "none" : "block"; return; }
+    const f = n => g.querySelector(`[data-f="${n}"]`).value.trim();
+    try {
+      M.updateInterface(state.doc, g.dataset.iface, { descr: f("descr"), ipaddr: f("ipaddr"), subnet: f("subnet"), dhcp: { enabled: !!f("dhcp"), from: f("from"), to: f("to") } });
+      toast(t("ui.savedIface", { id: g.dataset.iface }));
+      reanalyze(false);
+    } catch (e) { toast(t("ui.error", { msg: e.message })); }
+  });
+
+  // ---------- Add / Purge ----------
+  function renderAddPurge() {
+    const a = state.analysis;
+    const parents = [];
+    a.ports.forEach(p => { const e = parents.find(x => x.vp === p.vlanParent); if (e) e.labels.push(p.label); else parents.push({ vp: p.vlanParent, labels: [p.label] }); });
+    $("addParent").innerHTML = parents.map(x => `<option value="${esc(x.vp)}">${esc(x.labels.length > 1 ? t("ui.switchPorts", { ports: x.labels.join(", ") }) : x.labels[0])} → ${esc(x.vp)}.${esc(t("ui.tagWord"))}</option>`).join("");
+    const lan = a.ports.find(p => p.role === "lan"); if (lan) $("addParent").value = lan.vlanParent;
+    $("purgeSelect").innerHTML = `<option value="">${esc(t("ui.selectIface"))}</option>` + state.cfg.interfaces.map(i => `<option value="${esc(i.id)}">${esc(i.descr)} (${esc(i.id)}, ${esc(i.dev)})</option>`).join("");
+    updatePurgeBtn();
+  }
+  $("addBtn").addEventListener("click", () => {
+    const v = id => $(id).value.trim();
+    if (!v("addDescr") || !v("addTag")) { toast(t("ui.fillNameTag")); return; }
+    try {
+      const r = M.addVlanInterface(state.doc, { descr: v("addDescr"), tag: v("addTag"), parent: v("addParent"), ip: v("addIp"), mask: v("addMask"), dhcpFrom: v("addFrom"), dhcpTo: v("addTo"), addRule: !!v("addRule") });
+      ["addDescr", "addTag", "addIp", "addFrom", "addTo"].forEach(id => $(id).value = "");
+      toast(t("ui.vlanCreated", { id: r.id, vlan: r.vlanif }));
+      reanalyze(false);
+    } catch (e) { toast(t("ui.error", { msg: e.message })); }
+  });
+  function updatePurgeBtn() { $("purgeBtn").disabled = !($("purgeConfirm").checked && $("purgeSelect").value); }
+  $("purgeConfirm").addEventListener("change", updatePurgeBtn);
+  $("purgeSelect").addEventListener("change", updatePurgeBtn);
+  $("purgeBtn").addEventListener("click", () => {
+    const id = $("purgeSelect").value; if (!id) return;
+    if (id === "wan" || id === "lan") { if (!confirm(t("ui.confirmWanLan", { id: id.toUpperCase() }))) return; }
+    try {
+      const removed = M.purgeInterface(state.doc, id);
+      $("purgeResult").innerHTML = list("ok", t("ui.removed", { n: removed.length }), removed);
+      $("purgeConfirm").checked = false;
+      reanalyze(false);
+    } catch (e) { toast(t("ui.error", { msg: e.message })); }
+  });
+
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === b));
+    document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.id === b.dataset.pane));
+  }));
+})();
+</script>
+</body>
+</html>

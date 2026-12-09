@@ -1,0 +1,14 @@
+{
+  "name": "pfsense-migrator",
+  "version": "1.0.0",
+  "description": "Move a pfSense config.xml from one Netgate hardware model to another, entirely in the browser (not a pfSense to OPNsense converter).",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node test/run-tests.js && node test/lang-test.js",
+    "testconfigs": "python3 test/generate-testconfigs.py testconfigs/"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}
