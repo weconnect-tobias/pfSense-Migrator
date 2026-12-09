@@ -75,7 +75,7 @@ Port names were checked against the "Input and Output Ports" pages in Netgate's 
 
 1. Fork or push this repository.
 2. Go to **Settings > Pages > Build and deployment**, choose *Deploy from a branch*, then `main` and `/ (root)`.
-3. Open `https://<user>.github.io/pfsense-migrator/`.
+3. Open `https://weconnect-tobias.github.io/pfsense-migrator/`.
 
 **Locally:** download the repository and open `index.html` in a browser. No server, build step or internet connection is needed.
 
