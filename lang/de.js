@@ -88,6 +88,11 @@ I18N.add("de", "Deutsch", {
   "ui.confirmWanLan": "{id} entfernen? Das ist ungewöhnlich und kann Sie aussperren.",
   "ui.removed": "Entfernt ({n})",
 
+  "ui.removeRow": "Dieses Interface entfernen",
+  "ui.confirmRemoveRow": "{name} entfernen? Seine Firewall-Regeln, DHCP, NAT und Gateways werden ebenfalls entfernt.",
+  "ui.removedRow": "{name} entfernt ({n} Einträge).",
+  "m.packages": "Die Konfiguration enthält {n} Pakete ({names}). Sie bleiben in der Datei erhalten, und pfSense installiert sie nach der Wiederherstellung im Hintergrund neu, was mehrere Minuten dauern kann. Falls ein Paket nicht zurückkommt oder nicht startet, installieren oder laden Sie es unter System > Package Manager neu.",
+
   "cat.desktopSwitch": "Desktop (ARM, interner Switch)",
   "cat.desktop": "Desktop",
   "cat.desktopLegacy": "Desktop (älter)",
@@ -153,5 +158,25 @@ I18N.add("de", "Deutsch", {
   "p.outNat": "ausgehendes NAT {descr}",
   "p.portFwd": "Portweiterleitung {descr}",
   "p.onetoone": "1:1-NAT {descr}",
-  "p.gateway": "Gateway {name}"
+  "p.pkgRef": "Hinweis: Paketeinstellungen verweisen noch auf {id}. Prüfen Sie sie nach der Wiederherstellung.",
+  "p.gateway": "Gateway {name}",
+  "ui.tabPackages": "Pakete",
+  "ui.pkgIntro": "Alle in der geladenen Konfiguration installierten Pakete. Exportieren Sie die Liste als Textdatei oder drucken / speichern Sie sie als PDF. Es werden nur Namen, Versionen und die Anzahl der Einstellungen angezeigt, niemals die Werte selbst.",
+  "ui.pkgNone": "In dieser Konfiguration wurden keine installierten Pakete gefunden.",
+  "ui.pkgExportTxt": "Als TXT exportieren",
+  "ui.pkgPrint": "Drucken / als PDF speichern",
+  "ui.pkgColName": "Paket",
+  "ui.pkgColVersion": "Version",
+  "ui.pkgColDescr": "Beschreibung",
+  "ui.pkgColSettings": "Einstellungen",
+  "ui.pkgSettingsCount": "{n} Werte",
+  "ui.pkgOtherSections": "Weitere Paketeinstellungen",
+  "ui.pkgReportTitle": "Installierte pfSense-Pakete",
+  "ui.pkgReportFrom": "Quelldatei: {file}",
+  "ui.pkgReportModel": "Erkanntes Modell: {model}",
+  "ui.pkgReportVersion": "Konfigurationsversion: {v}",
+  "ui.pkgReportDate": "Erstellt: {date}",
+  "ui.pkgReportCount": "Anzahl Pakete: {n}",
+  "ui.pkgReinstallHint": "Installieren Sie die Pakete auf dem neuen Gerät unter System > Package Manager neu. Die Einstellungen bleiben in der Konfiguration erhalten und werden nach der Installation wieder übernommen.",
+  "ui.pkgSaved": "{file} gespeichert."
 });

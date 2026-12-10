@@ -88,6 +88,11 @@ I18N.add("fr", "Français", {
   "ui.confirmWanLan": "Supprimer {id} ? C'est inhabituel et peut vous bloquer l'accès.",
   "ui.removed": "Supprimé ({n})",
 
+  "ui.removeRow": "Supprimer cette interface",
+  "ui.confirmRemoveRow": "Supprimer {name} ? Ses règles de pare-feu, son DHCP, son NAT et ses passerelles sont aussi supprimés.",
+  "ui.removedRow": "{name} supprimé ({n} éléments).",
+  "m.packages": "La configuration contient {n} paquets ({names}). Ils sont conservés dans le fichier et pfSense les réinstalle en arrière-plan après la restauration, ce qui peut prendre plusieurs minutes. Si un paquet ne revient pas ou ne démarre pas, réinstallez-le ou rechargez-le dans System > Package Manager.",
+
   "cat.desktopSwitch": "Bureau (ARM, switch interne)",
   "cat.desktop": "Bureau",
   "cat.desktopLegacy": "Bureau (ancien)",
@@ -153,5 +158,25 @@ I18N.add("fr", "Français", {
   "p.outNat": "NAT sortant {descr}",
   "p.portFwd": "redirection de port {descr}",
   "p.onetoone": "NAT 1:1 {descr}",
-  "p.gateway": "passerelle {name}"
+  "p.pkgRef": "Remarque : des réglages de paquets font encore référence à {id}. Vérifiez-les après la restauration.",
+  "p.gateway": "passerelle {name}",
+  "ui.tabPackages": "Paquets",
+  "ui.pkgIntro": "Tous les paquets installés dans la configuration chargée. Exportez la liste en fichier texte, ou imprimez-la / enregistrez-la en PDF. Seuls les noms, les versions et le nombre de paramètres sont affichés, jamais les valeurs.",
+  "ui.pkgNone": "Aucun paquet installé n'a été trouvé dans cette configuration.",
+  "ui.pkgExportTxt": "Exporter en TXT",
+  "ui.pkgPrint": "Imprimer / enregistrer en PDF",
+  "ui.pkgColName": "Paquet",
+  "ui.pkgColVersion": "Version",
+  "ui.pkgColDescr": "Description",
+  "ui.pkgColSettings": "Paramètres",
+  "ui.pkgSettingsCount": "{n} valeurs",
+  "ui.pkgOtherSections": "Autres paramètres de paquets",
+  "ui.pkgReportTitle": "Paquets pfSense installés",
+  "ui.pkgReportFrom": "Fichier source : {file}",
+  "ui.pkgReportModel": "Modèle détecté : {model}",
+  "ui.pkgReportVersion": "Version de la configuration : {v}",
+  "ui.pkgReportDate": "Créé : {date}",
+  "ui.pkgReportCount": "Nombre de paquets : {n}",
+  "ui.pkgReinstallHint": "Réinstallez les paquets via System > Package Manager sur le nouvel appareil. Leurs paramètres restent dans la configuration et sont repris après l'installation.",
+  "ui.pkgSaved": "{file} enregistré."
 });

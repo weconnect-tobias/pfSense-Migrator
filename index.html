@@ -49,8 +49,10 @@
   .group-head select { width: 260px; }
   table { width: 100%; border-collapse: collapse; font-size: .84rem; }
   .group table { table-layout: fixed; }
-  .group th:nth-child(1) { width: 24%; } .group th:nth-child(2) { width: 15%; } .group th:nth-child(3) { width: 13%; }
-  .group th:nth-child(4) { width: 10%; } .group th:nth-child(5) { width: 26%; } .group th:nth-child(6) { width: 12%; }
+  .group th:nth-child(1) { width: 23%; } .group th:nth-child(2) { width: 14%; } .group th:nth-child(3) { width: 13%; }
+  .group th:nth-child(4) { width: 10%; } .group th:nth-child(5) { width: 25%; } .group th:nth-child(6) { width: 11%; } .group th:nth-child(7) { width: 4%; }
+  .rm { background: none; border: 1px solid transparent; color: #94a3b8; cursor: pointer; border-radius: 6px; padding: 4px 8px; font-size: .9rem; }
+  .rm:hover { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
   th, td { text-align: left; padding: 7px 10px; border-top: 1px solid var(--border); vertical-align: middle; }
   th { font-size: .72rem; text-transform: uppercase; color: var(--muted); font-weight: 600; background: #fafafa; }
   code, .mono { font-family: ui-monospace, Menlo, monospace; font-size: .8rem; }
@@ -71,6 +73,15 @@
   .row-form { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
   .edit { background: #f8fafc; padding: 12px 14px; display: none; }
   pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; overflow: auto; font-size: .75rem; max-height: 420px; }
+  #printArea { display: none; }
+  @media print {
+    body.printing > *:not(#printArea) { display: none !important; }
+    body.printing { background: #fff; padding: 0; }
+    body.printing #printArea { display: block; color: #000; font-size: 11pt; }
+    #printArea table { width: 100%; border-collapse: collapse; }
+    #printArea th, #printArea td { border-bottom: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+    #printArea .meta { color: #444; margin: 0 0 14px; }
+  }
   #toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 8px; font-size: .85rem; display: none; max-width: 420px; }
   .hidden { display: none; }
   .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
@@ -112,9 +123,10 @@
     <div class="card">
       <div class="tabs">
         <button class="tab active" data-pane="pane-map" data-i18n="ui.tabMap"></button>
+        <button class="tab" data-pane="pane-purge" style="color:var(--danger)" data-i18n="ui.tabPurge"></button>
+        <button class="tab" data-pane="pane-packages"><span data-i18n="ui.tabPackages"></span> <span id="pkgCount" class="badge gray"></span></button>
         <button class="tab" data-pane="pane-ifaces" data-i18n="ui.tabIfaces"></button>
         <button class="tab" data-pane="pane-add" data-i18n="ui.tabAdd"></button>
-        <button class="tab" data-pane="pane-purge" style="color:var(--danger)" data-i18n="ui.tabPurge"></button>
       </div>
 
       <div id="pane-map" class="pane active">
@@ -127,6 +139,15 @@
           <button id="downloadBtn" class="btn"></button>
         </div>
         <div id="preview"></div>
+      </div>
+
+      <div id="pane-packages" class="pane">
+        <p class="subtitle" data-i18n="ui.pkgIntro"></p>
+        <div id="pkgList"></div>
+        <div class="actions">
+          <button id="pkgTxtBtn" class="btn secondary" data-i18n="ui.pkgExportTxt"></button>
+          <button id="pkgPrintBtn" class="btn secondary" data-i18n="ui.pkgPrint"></button>
+        </div>
       </div>
 
       <div id="pane-ifaces" class="pane">
@@ -164,6 +185,7 @@
   </div>
 </div>
 <div id="toast"></div>
+<div id="printArea"></div>
 
 <script>
 (function () {
@@ -287,7 +309,50 @@
   }
 
   // ---------- rendering ----------
-  function renderAll() { renderMapping(); renderValidation(); renderIfaces(); renderAddPurge(); $("preview").innerHTML = ""; }
+  function renderAll() { renderMapping(); renderValidation(); renderIfaces(); renderAddPurge(); renderPackages(); $("preview").innerHTML = ""; }
+
+  // ---------- Packages ----------
+  function baseName() { return (state.fileName || "config.xml").replace(/^.*[\\/]/, "").replace(/\.xml$/i, "") || "config"; }
+  function pkgMeta() {
+    return { file: state.fileName, model: state.source ? state.source.name : "", version: state.cfg && state.cfg.version,
+             date: new Date().toLocaleString(window.I18N.lang) };
+  }
+  function packagesTable(list) {
+    const { packages, other } = list;
+    if (!packages.length) return `<div class="msgs info">${esc(t("ui.pkgNone"))}</div>`;
+    return `<table><tr><th>${esc(t("ui.pkgColName"))}</th><th>${esc(t("ui.pkgColVersion"))}</th><th>${esc(t("ui.pkgColDescr"))}</th><th>${esc(t("ui.pkgColSettings"))}</th></tr>` +
+      packages.map(p => `<tr><td><strong>${esc(p.name)}</strong></td><td class="mono">${esc(p.version || "–")}</td><td>${esc(p.descr || "")}</td>
+        <td class="mono">${p.settings.map(x => esc(x.section) + " (" + esc(t("ui.pkgSettingsCount", { n: x.values })) + ")").join("<br>") || "–"}</td></tr>`).join("") +
+      `</table>` + (other.length ? `<p class="model-info"><strong>${esc(t("ui.pkgOtherSections"))}:</strong> ${other.map(x => esc(x.section) + " (" + esc(t("ui.pkgSettingsCount", { n: x.values })) + ")").join(", ")}</p>` : "");
+  }
+  function renderPackages() {
+    const list = M.listPackages(state.doc);
+    $("pkgCount").textContent = list.packages.length;
+    $("pkgList").innerHTML = packagesTable(list);
+    $("pkgTxtBtn").disabled = $("pkgPrintBtn").disabled = !list.packages.length;
+  }
+  $("pkgTxtBtn").addEventListener("click", () => {
+    const blob = new Blob([M.packagesText(state.doc, pkgMeta())], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = baseName() + "-packages.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    toast(t("ui.pkgSaved", { file: a.download }));
+  });
+  $("pkgPrintBtn").addEventListener("click", () => {
+    const m = pkgMeta(), list = M.listPackages(state.doc);
+    $("printArea").innerHTML = `<h1>${esc(t("ui.pkgReportTitle"))}</h1>
+      <p class="meta">${[t("ui.pkgReportFrom", { file: m.file }), m.model ? t("ui.pkgReportModel", { model: m.model }) : "", m.version ? t("ui.pkgReportVersion", { v: m.version }) : "",
+        t("ui.pkgReportDate", { date: m.date }), t("ui.pkgReportCount", { n: list.packages.length })].filter(Boolean).map(esc).join("<br>")}</p>
+      ${packagesTable(list)}<p class="meta">${esc(t("ui.pkgReinstallHint"))}</p>`;
+    const prevTitle = document.title;
+    document.title = baseName() + "-packages";   // suggested PDF file name
+    document.body.classList.add("printing");
+    const done = () => { document.body.classList.remove("printing"); document.title = prevTitle; window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    window.print();
+    setTimeout(done, 1000);
+  });
 
   function targetPortOptions(selected) {
     const tg = state.target;
@@ -308,7 +373,7 @@
       const groupVal = (() => { const vals = [...new Set(its.map(it => state.plan.items[it.key].port))]; return vals.length === 1 ? vals[0] : ""; })();
       html += `<div class="group"><div class="group-head"><div class="src"><h3>${esc(p.label)} <small>${esc(p.dev)}</small>${p.fromModel ? "" : ` <span class="badge gray">${esc(t("ui.fromConfig"))}</span>`}</h3></div>
         <div><select data-group="${esc(p.key)}">${targetPortOptions(groupVal)}${groupVal === "" ? `<option value="" selected>${esc(t("ui.mixed"))}</option>` : ""}</select></div></div>
-        <table><tr><th>${esc(t("ui.colIface"))}</th><th>${esc(t("ui.colNow"))}</th><th>${esc(t("ui.colType"))}</th><th>${esc(t("ui.colTag"))}</th><th>${esc(t("ui.colTarget"))}</th><th>${esc(t("ui.colResult"))}</th></tr>`;
+        <table><tr><th>${esc(t("ui.colIface"))}</th><th>${esc(t("ui.colNow"))}</th><th>${esc(t("ui.colType"))}</th><th>${esc(t("ui.colTag"))}</th><th>${esc(t("ui.colTarget"))}</th><th>${esc(t("ui.colResult"))}</th><th></th></tr>`;
       its.forEach(it => {
         const ch = state.plan.items[it.key];
         const tagged = ch.tag !== null && ch.tag !== undefined;
@@ -319,7 +384,8 @@
           <td><select data-field="type" style="width:110px" ${ch.port === "__keep__" ? "disabled" : ""}><option value="u" ${!tagged ? "selected" : ""}>${esc(t("ui.untagged"))}</option><option value="t" ${tagged ? "selected" : ""}>VLAN</option></select></td>
           <td><input type="number" class="small" data-field="tag" min="1" max="4094" value="${tagged ? esc(ch.tag) : ""}" ${tagged && ch.port !== "__keep__" ? "" : "disabled"}></td>
           <td><select data-field="port">${targetPortOptions(ch.port)}</select></td>
-          <td class="mono arrow">${esc(r.dev || "–")}</td></tr>`;
+          <td class="mono arrow">${esc(r.dev || "–")}</td>
+          <td><button class="rm" data-act="remove" title="${esc(t("ui.removeRow"))}" aria-label="${esc(t("ui.removeRow"))}">✕</button></td></tr>`;
       });
       html += `</table></div>`;
     });
@@ -327,6 +393,22 @@
     const virt = a.virtual;
     $("virtualBox").innerHTML = virt.length ? `<div class="msgs info"><strong>${esc(t("ui.notAffected"))}</strong> ${virt.map(v => `${esc(v.descr)} <code>${esc(v.dev)}</code>`).join(", ")}</div>` : "";
   }
+
+  // Remove an interface (or an unassigned VLAN) straight from the mapping
+  $("mapping").addEventListener("click", ev => {
+    const btn = ev.target.closest("button[data-act='remove']"); if (!btn) return;
+    const it = state.analysis.items.find(x => x.key === btn.closest("tr[data-item]").dataset.item);
+    if (!it) return;
+    const name = it.kind === "iface" ? `${it.descr} (${it.ifaceId})` : `VLAN ${it.oldDev}`;
+    const question = (it.ifaceId === "wan" || it.ifaceId === "lan") ? t("ui.confirmWanLan", { id: it.ifaceId.toUpperCase() }) + "\n\n" : "";
+    if (!confirm(question + t("ui.confirmRemoveRow", { name }))) return;
+    try {
+      const removed = it.kind === "iface" ? M.purgeInterface(state.doc, it.ifaceId) : M.removeVlan(state.doc, it.oldDev);
+      const note = it.kind === "iface" ? removed.find(x => x === t("p.pkgRef", { id: it.ifaceId })) : null;
+      toast(t("ui.removedRow", { name, n: removed.length - (note ? 1 : 0) }) + (note ? " " + note : ""));
+      reanalyze(false);
+    } catch (e) { toast(t("ui.error", { msg: e.message })); }
+  });
 
   $("mapping").addEventListener("change", ev => {
     const el = ev.target;

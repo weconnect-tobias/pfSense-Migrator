@@ -1,0 +1,27 @@
+const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
+const DIR=process.argv[2] || require('path').resolve(__dirname, '..');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({locale:'en-US',acceptDownloads:true,viewport:{width:1200,height:900}});const p=await ctx.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));let dlg='';p.on('dialog',d=>{dlg=d.message();d.accept();});
+await p.goto('file://'+DIR+'/index.html');
+console.log('tabs:',await p.$$eval('.tab',ts=>ts.map(t=>t.textContent).join(' | ')));
+await p.setInputFiles('#fileInput',DIR+'/testconfigs/sg4200.xml');await p.waitForSelector('#work:not(.hidden)');
+await p.selectOption('#targetSelect','sg1100');
+console.log('before:',(await p.$$eval('tr[data-item]',r=>r.map(x=>x.dataset.item))).join(','));
+await p.click('tr[data-item="if:opt1"] button[data-act="remove"]');
+console.log('dialog:',dlg);
+console.log('after:',(await p.$$eval('tr[data-item]',r=>r.map(x=>x.dataset.item))).join(','),'| toast:',await p.$eval('#toast',e=>e.textContent));
+console.log('target kept:',await p.$eval('#targetSelect',e=>e.value),'| download disabled:',await p.$eval('#downloadBtn',e=>e.disabled));
+console.log('warnings:',await p.$eval('#validation',e=>e.innerText.split('\n').filter(l=>/package/i.test(l)).join(' ')).catch(()=>''));
+await p.click('#previewBtn');
+console.log('preview has pkg note:',/Package Manager/.test(await p.$eval('#preview',e=>e.innerText)));
+const [d]=await Promise.all([p.waitForEvent('download'),p.click('#downloadBtn')]);await d.saveAs(require('os').tmpdir()+'/forum-out.xml');
+const out=require('fs').readFileSync(require('os').tmpdir()+'/forum-out.xml','utf8');
+console.log('file:',d.suggestedFilename(),'| opt1 gone:',!/<opt1>/.test(out.split('<interfaces>')[1].split('</interfaces>')[0]),'| pkgs kept:',/<name>suricata<\/name>/.test(out),'| errs',errs);
+// unassigned vlan removal on sg1100 config
+await p.setInputFiles('#fileInput',DIR+'/testconfigs/sg1100.xml');await p.waitForTimeout(300);
+await p.click('tr[data-item="vlan:mvneta0.99"] button[data-act="remove"]');
+console.log('vlan99 removed:',!(await p.$('tr[data-item="vlan:mvneta0.99"]')),'| purge pkgRef test:');
+await p.setInputFiles('#fileInput',DIR+'/testconfigs/sg4200.xml');await p.waitForTimeout(300);
+await p.click('button[data-pane="pane-purge"]');await p.selectOption('#purgeSelect','opt1');await p.check('#purgeConfirm');await p.click('#purgeBtn');
+console.log(await p.$eval('#purgeResult',e=>e.innerText.replace(/\n/g,' / ')));
+await b.close();})();

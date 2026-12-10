@@ -26,7 +26,10 @@ Det är en enda statisk webbsida. **Din konfiguration lämnar aldrig webbläsare
 - **Skriver bara om det som pekar på hårdvara.** Det gäller `<interfaces>`, `<vlans>` (i rätt `if`/`tag`/`vlanif`-format), PPPoE-portar (även PPPoE över VLAN) och `lagg0` för 7100. `<switches>` och `<switchif>`, som hör till den gamla hårdvaran, tas bort.
 - **Validering före nedladdning.** Verktyget hittar två otaggade interface på samma port, dubbla taggar och taggar som krockar med målswitchens interna VLAN. Efter omskrivningen söker det också igenom hela filen efter gamla portnamn som finns kvar.
 - **Förhandsgranskning** av varje ändring och av nya `<interfaces>` och `<vlans>` innan nedladdning.
-- **Extraverktyg:** ändra namn, IP och DHCP-intervall, lägg till VLAN med interface, DHCP-pool och tillåt-regel, eller ta bort ett interface med dess regler, DHCP, NAT och gateways.
+- **Ta bort det du inte behöver direkt i mappningen.** ✕ på varje rad tar bort interfacet tillsammans med dess brandväggsregler, DHCP, NAT och gateways. Det är praktiskt när målet har färre portar, till exempel när ett andra LAN ska bort på vägen till en 1100.
+- **Paket lämnas orörda.** `<installedpackages>` och alla paketinställningar följer med som de är. Du får en varning som listar dem, och en notis om ett borttaget interface fortfarande används av ett paket.
+- **Exportera paketlistan.** Fliken Paket listar alla installerade paket med version och vilka inställningssektioner de har. Ladda ner listan som `.txt` (döpt efter din fil, t.ex. `backup122-packages.txt`) eller skriv ut / spara som PDF från webbläsaren. Bara namn, versioner och antal inställningar exporteras, aldrig själva värdena, så listan är säker att dela.
+- **Extraverktyg:** ändra namn, IP och DHCP-intervall, eller lägg till VLAN med interface, DHCP-pool och tillåt-regel.
 - **12 språk**, valt efter webbläsarens språk.
 - **Utfilen får samma namn som infilen:** `backup122.xml` blir `backup122-migrated.xml`.
 
@@ -48,6 +51,7 @@ Se tabellen i [README.md](README.md#supported-hardware). Modellerna finns i [`da
 
 - **Målet är 1100 eller 7100:** verktyget skapar de interna VLAN:en (4090/4091/…) men ingen switch-konfiguration. Gå till **Interfaces > Switches** och lägg till VLAN-grupper för dina egna VLAN, med CPU-porten taggad.
 - **Målet är 2100 eller 3100:** VLAN på LAN-switchen går ut taggade på alla fyra LAN-portar (Port VLAN-läge). Byt till 802.1q-läge om du behöver VLAN per port.
+- **Paket:** efter en återställning installerar pfSense om paketen i bakgrunden, vilket kan ta flera minuter. Om ett paket inte kommer tillbaka eller inte startar, installera om eller ladda om det under **System > Package Manager**. Kontrollera också paketinställningar som pekar på interface (till exempel Suricata eller pfBlockerNG) om du har tagit bort eller bytt något.
 
 ## Köra verktyget
 

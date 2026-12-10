@@ -10,6 +10,13 @@ def dhcp(name, frm, to):
     return f"\t\t<{name}>\n\t\t\t<enable></enable>\n\t\t\t<range>\n\t\t\t\t<from>{frm}</from>\n\t\t\t\t<to>{to}</to>\n\t\t\t</range>\n\t\t\t<staticmap><mac>aa:bb:cc:dd:ee:ff</mac><ipaddr>{frm.rsplit('.',1)[0]}.5</ipaddr></staticmap>\n\t\t</{name}>\n"
 def rule(iface, descr):
     return f"\t\t<rule>\n\t\t\t<type>pass</type>\n\t\t\t<interface>{iface}</interface>\n\t\t\t<ipprotocol>inet</ipprotocol>\n\t\t\t<source><network>{iface}</network></source>\n\t\t\t<destination><any></any></destination>\n\t\t\t<descr><![CDATA[{descr}]]></descr>\n\t\t</rule>\n"
+PKGS = """	<installedpackages>
+		<package><name>pfBlockerNG</name><version>3.2.0_8</version><configurationfile>pfblockerng.xml</configurationfile></package>
+		<package><name>suricata</name><version>7.0.6</version><configurationfile>suricata.xml</configurationfile></package>
+		<suricata><rule><interface>wan</interface><descr><![CDATA[WAN]]></descr></rule></suricata>
+		<pfblockerng><config><inbound_interface>wan</inbound_interface><outbound_interface>lan,opt1</outbound_interface></config></pfblockerng>
+	</installedpackages>
+"""
 def config(ifaces, vlans, dhcps, rules, extra=""):
     return f"""<?xml version="1.0"?>
 <pfsense>
@@ -51,6 +58,13 @@ files["sg1100-switchif.xml"] = config(
   [vlan("mvneta0",4091,"LAN"),vlan("mvneta0",10,"Guest")],
   [dhcp("lan","192.168.1.100","192.168.1.199")], lanrules(["lan","opt1"]),
   switches([(1,"Default","0 3"),(4091,"LAN","0t 2"),(10,"Guest","0t 2t")],""))
+# 4200 with a second LAN and packages (forum case: 4200 -> 1100, LAN_2 removed first)
+files["sg4200.xml"] = config(
+  [iface("wan","igc3","WAN","dhcp"), iface("lan","igc2","LAN","192.168.1.1","24"), iface("opt1","igc1","LAN_2","192.168.2.1","24"),
+   iface("opt2","igc2.10","GUEST","192.168.10.1","24")],
+  [vlan("igc2",10,"Guest")],
+  [dhcp("lan","192.168.1.100","192.168.1.199"),dhcp("opt1","192.168.2.100","192.168.2.199")], lanrules(["lan","opt1","opt2"]),
+  PKGS)
 # 2100: WAN discrete, LAN switch mvneta1, VLAN 10 on LAN, PPPoE WAN
 files["sg2100.xml"] = config(
   [iface("wan","pppoe0","WAN","pppoe"), iface("lan","mvneta1","LAN","192.168.1.1","24"), iface("opt1","mvneta1.10","GUEST","192.168.10.1","24")],

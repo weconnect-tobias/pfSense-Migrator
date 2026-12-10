@@ -88,6 +88,11 @@ I18N.add("nl", "Nederlands", {
   "ui.confirmWanLan": "{id} verwijderen? Dat is ongebruikelijk en kan je buitensluiten.",
   "ui.removed": "Verwijderd ({n})",
 
+  "ui.removeRow": "Deze interface verwijderen",
+  "ui.confirmRemoveRow": "{name} verwijderen? De firewallregels, DHCP, NAT en gateways ervan worden ook verwijderd.",
+  "ui.removedRow": "{name} verwijderd ({n} onderdelen).",
+  "m.packages": "De configuratie bevat {n} pakketten ({names}). Ze blijven in het bestand staan en pfSense installeert ze na het terugzetten op de achtergrond opnieuw, wat enkele minuten kan duren. Komt een pakket niet terug of start het niet, installeer of herlaad het dan via System > Package Manager.",
+
   "cat.desktopSwitch": "Desktop (ARM, interne switch)",
   "cat.desktop": "Desktop",
   "cat.desktopLegacy": "Desktop (ouder)",
@@ -153,5 +158,25 @@ I18N.add("nl", "Nederlands", {
   "p.outNat": "uitgaande NAT {descr}",
   "p.portFwd": "port forward {descr}",
   "p.onetoone": "1:1 NAT {descr}",
-  "p.gateway": "gateway {name}"
+  "p.pkgRef": "Let op: pakketinstellingen verwijzen nog naar {id}. Controleer ze na het terugzetten.",
+  "p.gateway": "gateway {name}",
+  "ui.tabPackages": "Pakketten",
+  "ui.pkgIntro": "Alle pakketten die in de geladen configuratie zijn geïnstalleerd. Exporteer de lijst als tekstbestand, of druk af / sla op als PDF. Alleen namen, versies en het aantal instellingen worden getoond, nooit de waarden zelf.",
+  "ui.pkgNone": "Er zijn geen geïnstalleerde pakketten gevonden in deze configuratie.",
+  "ui.pkgExportTxt": "Exporteren als TXT",
+  "ui.pkgPrint": "Afdrukken / opslaan als PDF",
+  "ui.pkgColName": "Pakket",
+  "ui.pkgColVersion": "Versie",
+  "ui.pkgColDescr": "Beschrijving",
+  "ui.pkgColSettings": "Instellingen",
+  "ui.pkgSettingsCount": "{n} waarden",
+  "ui.pkgOtherSections": "Overige pakketinstellingen",
+  "ui.pkgReportTitle": "Geïnstalleerde pfSense-pakketten",
+  "ui.pkgReportFrom": "Bronbestand: {file}",
+  "ui.pkgReportModel": "Herkend model: {model}",
+  "ui.pkgReportVersion": "Configuratieversie: {v}",
+  "ui.pkgReportDate": "Gemaakt: {date}",
+  "ui.pkgReportCount": "Aantal pakketten: {n}",
+  "ui.pkgReinstallHint": "Installeer de pakketten opnieuw via System > Package Manager op het nieuwe apparaat. De instellingen blijven in de configuratie staan en worden na de installatie weer gebruikt.",
+  "ui.pkgSaved": "{file} opgeslagen."
 });

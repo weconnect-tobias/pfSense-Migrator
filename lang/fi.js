@@ -88,6 +88,11 @@ I18N.add("fi", "Suomi", {
   "ui.confirmWanLan": "Poistetaanko {id}? Se on epätavallista ja voi lukita sinut ulos.",
   "ui.removed": "Poistettu ({n})",
 
+  "ui.removeRow": "Poista tämä liitäntä",
+  "ui.confirmRemoveRow": "Poistetaanko {name}? Myös sen palomuurisäännöt, DHCP, NAT ja yhdyskäytävät poistetaan.",
+  "ui.removedRow": "{name} poistettu ({n} kohdetta).",
+  "m.packages": "Konfiguraatiossa on {n} pakettia ({names}). Ne säilyvät tiedostossa, ja pfSense asentaa ne uudelleen taustalla palautuksen jälkeen, mikä voi kestää useita minuutteja. Jos paketti ei palaa tai ei käynnisty, asenna tai lataa se uudelleen kohdassa System > Package Manager.",
+
   "cat.desktopSwitch": "Pöytämalli (ARM, sisäinen kytkin)",
   "cat.desktop": "Pöytämalli",
   "cat.desktopLegacy": "Pöytämalli (vanhempi)",
@@ -153,5 +158,25 @@ I18N.add("fi", "Suomi", {
   "p.outNat": "lähtevä NAT {descr}",
   "p.portFwd": "portin uudelleenohjaus {descr}",
   "p.onetoone": "1:1 NAT {descr}",
-  "p.gateway": "yhdyskäytävä {name}"
+  "p.pkgRef": "Huom: pakettien asetukset viittaavat yhä liitäntään {id}. Tarkista ne palautuksen jälkeen.",
+  "p.gateway": "yhdyskäytävä {name}",
+  "ui.tabPackages": "Paketit",
+  "ui.pkgIntro": "Kaikki ladattuun konfiguraatioon asennetut paketit. Vie lista tekstitiedostona tai tulosta / tallenna PDF:nä. Vain nimet, versiot ja asetusten määrä näytetään, ei koskaan itse arvoja.",
+  "ui.pkgNone": "Tästä konfiguraatiosta ei löytynyt asennettuja paketteja.",
+  "ui.pkgExportTxt": "Vie TXT-tiedostona",
+  "ui.pkgPrint": "Tulosta / tallenna PDF:nä",
+  "ui.pkgColName": "Paketti",
+  "ui.pkgColVersion": "Versio",
+  "ui.pkgColDescr": "Kuvaus",
+  "ui.pkgColSettings": "Asetukset",
+  "ui.pkgSettingsCount": "{n} arvoa",
+  "ui.pkgOtherSections": "Muut pakettiasetukset",
+  "ui.pkgReportTitle": "Asennetut pfSense-paketit",
+  "ui.pkgReportFrom": "Lähdetiedosto: {file}",
+  "ui.pkgReportModel": "Tunnistettu malli: {model}",
+  "ui.pkgReportVersion": "Konfiguraation versio: {v}",
+  "ui.pkgReportDate": "Luotu: {date}",
+  "ui.pkgReportCount": "Pakettien määrä: {n}",
+  "ui.pkgReinstallHint": "Asenna paketit uudelleen kohdassa System > Package Manager uudessa laitteessa. Asetukset säilyvät konfiguraatiossa ja otetaan käyttöön asennuksen jälkeen.",
+  "ui.pkgSaved": "Tallennettu {file}."
 });

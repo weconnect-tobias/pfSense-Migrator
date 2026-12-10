@@ -88,6 +88,11 @@ I18N.add("pl", "Polski", {
   "ui.confirmWanLan": "Usunąć {id}? To nietypowe i może odciąć ci dostęp.",
   "ui.removed": "Usunięto ({n})",
 
+  "ui.removeRow": "Usuń ten interfejs",
+  "ui.confirmRemoveRow": "Usunąć {name}? Jego reguły zapory, DHCP, NAT i bramy również zostaną usunięte.",
+  "ui.removedRow": "Usunięto {name} (elementy: {n}).",
+  "m.packages": "Konfiguracja zawiera pakiety ({n}): {names}. Pozostają w pliku, a pfSense instaluje je ponownie w tle po przywróceniu, co może potrwać kilka minut. Jeśli pakiet nie wróci lub się nie uruchomi, zainstaluj go ponownie albo przeładuj w System > Package Manager.",
+
   "cat.desktopSwitch": "Biurkowe (ARM, wbudowany przełącznik)",
   "cat.desktop": "Biurkowe",
   "cat.desktopLegacy": "Biurkowe (starsze)",
@@ -153,5 +158,25 @@ I18N.add("pl", "Polski", {
   "p.outNat": "NAT wychodzący {descr}",
   "p.portFwd": "przekierowanie portu {descr}",
   "p.onetoone": "NAT 1:1 {descr}",
-  "p.gateway": "brama {name}"
+  "p.pkgRef": "Uwaga: ustawienia pakietów nadal odwołują się do {id}. Sprawdź je po przywróceniu.",
+  "p.gateway": "brama {name}",
+  "ui.tabPackages": "Pakiety",
+  "ui.pkgIntro": "Wszystkie pakiety zainstalowane we wczytanej konfiguracji. Wyeksportuj listę jako plik tekstowy albo wydrukuj ją / zapisz jako PDF. Pokazywane są tylko nazwy, wersje i liczba ustawień, nigdy same wartości.",
+  "ui.pkgNone": "W tej konfiguracji nie znaleziono zainstalowanych pakietów.",
+  "ui.pkgExportTxt": "Eksportuj jako TXT",
+  "ui.pkgPrint": "Drukuj / zapisz jako PDF",
+  "ui.pkgColName": "Pakiet",
+  "ui.pkgColVersion": "Wersja",
+  "ui.pkgColDescr": "Opis",
+  "ui.pkgColSettings": "Ustawienia",
+  "ui.pkgSettingsCount": "wartości: {n}",
+  "ui.pkgOtherSections": "Inne ustawienia pakietów",
+  "ui.pkgReportTitle": "Zainstalowane pakiety pfSense",
+  "ui.pkgReportFrom": "Plik źródłowy: {file}",
+  "ui.pkgReportModel": "Wykryty model: {model}",
+  "ui.pkgReportVersion": "Wersja konfiguracji: {v}",
+  "ui.pkgReportDate": "Utworzono: {date}",
+  "ui.pkgReportCount": "Liczba pakietów: {n}",
+  "ui.pkgReinstallHint": "Zainstaluj pakiety ponownie w System > Package Manager na nowym urządzeniu. Ustawienia pozostają w konfiguracji i zostaną użyte po instalacji.",
+  "ui.pkgSaved": "Zapisano {file}."
 });

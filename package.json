@@ -5,7 +5,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "test": "node test/run-tests.js && node test/lang-test.js",
+    "test": "node test/run-tests.js && node test/lang-test.js && node test/remove-row-test.js && node test/packages-test.js",
     "testconfigs": "python3 test/generate-testconfigs.py testconfigs/"
   },
   "devDependencies": {

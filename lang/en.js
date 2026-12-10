@@ -88,6 +88,11 @@ I18N.add("en", "English", {
   "ui.confirmWanLan": "Remove {id}? That is unusual and can lock you out.",
   "ui.removed": "Removed ({n})",
 
+  "ui.removeRow": "Remove this interface",
+  "ui.confirmRemoveRow": "Remove {name}? Its firewall rules, DHCP, NAT and gateways are removed too.",
+  "ui.removedRow": "{name} removed ({n} items).",
+  "m.packages": "The config contains {n} packages ({names}). They are kept in the file, and pfSense reinstalls them in the background after the restore, which can take several minutes. If a package does not come back or does not start, reinstall or reload it under System > Package Manager.",
+
   "cat.desktopSwitch": "Desktop (ARM, internal switch)",
   "cat.desktop": "Desktop",
   "cat.desktopLegacy": "Desktop (older)",
@@ -153,5 +158,25 @@ I18N.add("en", "English", {
   "p.outNat": "outbound NAT {descr}",
   "p.portFwd": "port forward {descr}",
   "p.onetoone": "1:1 NAT {descr}",
-  "p.gateway": "gateway {name}"
+  "p.pkgRef": "Note: package settings still refer to {id}. Check them after the restore.",
+  "p.gateway": "gateway {name}",
+  "ui.tabPackages": "Packages",
+  "ui.pkgIntro": "All packages installed in the loaded configuration. Export the list as a text file, or print it / save it as PDF. Only names, versions and the number of settings are shown, never the setting values.",
+  "ui.pkgNone": "No installed packages were found in this configuration.",
+  "ui.pkgExportTxt": "Export as TXT",
+  "ui.pkgPrint": "Print / save as PDF",
+  "ui.pkgColName": "Package",
+  "ui.pkgColVersion": "Version",
+  "ui.pkgColDescr": "Description",
+  "ui.pkgColSettings": "Settings",
+  "ui.pkgSettingsCount": "{n} values",
+  "ui.pkgOtherSections": "Other package settings",
+  "ui.pkgReportTitle": "Installed pfSense packages",
+  "ui.pkgReportFrom": "Source file: {file}",
+  "ui.pkgReportModel": "Detected model: {model}",
+  "ui.pkgReportVersion": "Config version: {v}",
+  "ui.pkgReportDate": "Created: {date}",
+  "ui.pkgReportCount": "Number of packages: {n}",
+  "ui.pkgReinstallHint": "Reinstall the packages under System > Package Manager on the new unit. Their settings are kept in the configuration and are picked up again after installation.",
+  "ui.pkgSaved": "Saved {file}."
 });

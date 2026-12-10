@@ -88,6 +88,11 @@ I18N.add("sv", "Svenska", {
   "ui.confirmWanLan": "Ta bort {id}? Det är ovanligt och kan låsa ute dig.",
   "ui.removed": "Borttaget ({n})",
 
+  "ui.removeRow": "Ta bort det här interfacet",
+  "ui.confirmRemoveRow": "Ta bort {name}? Dess brandväggsregler, DHCP, NAT och gateways tas också bort.",
+  "ui.removedRow": "{name} borttaget ({n} delar).",
+  "m.packages": "Configen innehåller {n} paket ({names}). De finns kvar i filen, och pfSense installerar om dem i bakgrunden efter återställningen, vilket kan ta flera minuter. Om ett paket inte kommer tillbaka eller inte startar, installera om eller ladda om det under System > Package Manager.",
+
   "cat.desktopSwitch": "Desktop (ARM, intern switch)",
   "cat.desktop": "Desktop",
   "cat.desktopLegacy": "Desktop (äldre)",
@@ -153,5 +158,25 @@ I18N.add("sv", "Svenska", {
   "p.outNat": "utgående NAT {descr}",
   "p.portFwd": "port forward {descr}",
   "p.onetoone": "1:1 NAT {descr}",
-  "p.gateway": "gateway {name}"
+  "p.pkgRef": "Obs: paketinställningar refererar fortfarande till {id}. Kontrollera dem efter återställningen.",
+  "p.gateway": "gateway {name}",
+  "ui.tabPackages": "Paket",
+  "ui.pkgIntro": "Alla paket som är installerade i den inlästa konfigurationen. Exportera listan som textfil, eller skriv ut / spara som PDF. Bara namn, versioner och antal inställningar visas, aldrig själva värdena.",
+  "ui.pkgNone": "Inga installerade paket hittades i den här konfigurationen.",
+  "ui.pkgExportTxt": "Exportera som TXT",
+  "ui.pkgPrint": "Skriv ut / spara som PDF",
+  "ui.pkgColName": "Paket",
+  "ui.pkgColVersion": "Version",
+  "ui.pkgColDescr": "Beskrivning",
+  "ui.pkgColSettings": "Inställningar",
+  "ui.pkgSettingsCount": "{n} värden",
+  "ui.pkgOtherSections": "Övriga paketinställningar",
+  "ui.pkgReportTitle": "Installerade pfSense-paket",
+  "ui.pkgReportFrom": "Källfil: {file}",
+  "ui.pkgReportModel": "Identifierad modell: {model}",
+  "ui.pkgReportVersion": "Konfigversion: {v}",
+  "ui.pkgReportDate": "Skapad: {date}",
+  "ui.pkgReportCount": "Antal paket: {n}",
+  "ui.pkgReinstallHint": "Installera om paketen under System > Package Manager på den nya enheten. Inställningarna finns kvar i konfigurationen och läses in igen efter installationen.",
+  "ui.pkgSaved": "Sparade {file}."
 });

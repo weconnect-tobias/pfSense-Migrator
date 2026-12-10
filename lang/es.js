@@ -88,6 +88,11 @@ I18N.add("es", "Español", {
   "ui.confirmWanLan": "¿Eliminar {id}? Es poco habitual y puede dejarte sin acceso.",
   "ui.removed": "Eliminado ({n})",
 
+  "ui.removeRow": "Eliminar esta interfaz",
+  "ui.confirmRemoveRow": "¿Eliminar {name}? También se eliminan sus reglas de firewall, DHCP, NAT y puertas de enlace.",
+  "ui.removedRow": "{name} eliminado ({n} elementos).",
+  "m.packages": "La configuración contiene {n} paquetes ({names}). Se conservan en el archivo y pfSense los reinstala en segundo plano después de restaurar, lo que puede tardar varios minutos. Si un paquete no vuelve o no arranca, reinstálalo o recárgalo en System > Package Manager.",
+
   "cat.desktopSwitch": "Sobremesa (ARM, switch interno)",
   "cat.desktop": "Sobremesa",
   "cat.desktopLegacy": "Sobremesa (antiguo)",
@@ -153,5 +158,25 @@ I18N.add("es", "Español", {
   "p.outNat": "NAT saliente {descr}",
   "p.portFwd": "redirección de puertos {descr}",
   "p.onetoone": "NAT 1:1 {descr}",
-  "p.gateway": "puerta de enlace {name}"
+  "p.pkgRef": "Nota: la configuración de algunos paquetes todavía hace referencia a {id}. Revísala después de restaurar.",
+  "p.gateway": "puerta de enlace {name}",
+  "ui.tabPackages": "Paquetes",
+  "ui.pkgIntro": "Todos los paquetes instalados en la configuración cargada. Exporta la lista como archivo de texto, o imprímela / guárdala como PDF. Solo se muestran nombres, versiones y el número de ajustes, nunca los valores.",
+  "ui.pkgNone": "No se encontraron paquetes instalados en esta configuración.",
+  "ui.pkgExportTxt": "Exportar como TXT",
+  "ui.pkgPrint": "Imprimir / guardar como PDF",
+  "ui.pkgColName": "Paquete",
+  "ui.pkgColVersion": "Versión",
+  "ui.pkgColDescr": "Descripción",
+  "ui.pkgColSettings": "Ajustes",
+  "ui.pkgSettingsCount": "{n} valores",
+  "ui.pkgOtherSections": "Otros ajustes de paquetes",
+  "ui.pkgReportTitle": "Paquetes de pfSense instalados",
+  "ui.pkgReportFrom": "Archivo de origen: {file}",
+  "ui.pkgReportModel": "Modelo detectado: {model}",
+  "ui.pkgReportVersion": "Versión de la configuración: {v}",
+  "ui.pkgReportDate": "Creado: {date}",
+  "ui.pkgReportCount": "Número de paquetes: {n}",
+  "ui.pkgReinstallHint": "Reinstala los paquetes en System > Package Manager en el nuevo equipo. Sus ajustes se conservan en la configuración y se recuperan tras la instalación.",
+  "ui.pkgSaved": "Se guardó {file}."
 });

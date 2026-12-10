@@ -88,6 +88,11 @@ I18N.add("pt", "Português", {
   "ui.confirmWanLan": "Remover {id}? Isso é incomum e pode bloquear o seu acesso.",
   "ui.removed": "Removido ({n})",
 
+  "ui.removeRow": "Remover esta interface",
+  "ui.confirmRemoveRow": "Remover {name}? As regras de firewall, DHCP, NAT e gateways dela também são removidos.",
+  "ui.removedRow": "{name} removido ({n} itens).",
+  "m.packages": "A configuração contém {n} pacotes ({names}). Eles são mantidos no arquivo e o pfSense os reinstala em segundo plano após a restauração, o que pode levar vários minutos. Se um pacote não voltar ou não iniciar, reinstale-o ou recarregue-o em System > Package Manager.",
+
   "cat.desktopSwitch": "Desktop (ARM, switch interno)",
   "cat.desktop": "Desktop",
   "cat.desktopLegacy": "Desktop (antigos)",
@@ -153,5 +158,25 @@ I18N.add("pt", "Português", {
   "p.outNat": "NAT de saída {descr}",
   "p.portFwd": "redirecionamento de porta {descr}",
   "p.onetoone": "NAT 1:1 {descr}",
-  "p.gateway": "gateway {name}"
+  "p.pkgRef": "Atenção: configurações de pacotes ainda fazem referência a {id}. Confira-as após a restauração.",
+  "p.gateway": "gateway {name}",
+  "ui.tabPackages": "Pacotes",
+  "ui.pkgIntro": "Todos os pacotes instalados na configuração carregada. Exporte a lista como ficheiro de texto, ou imprima / guarde como PDF. Só são mostrados nomes, versões e o número de definições, nunca os valores.",
+  "ui.pkgNone": "Não foram encontrados pacotes instalados nesta configuração.",
+  "ui.pkgExportTxt": "Exportar como TXT",
+  "ui.pkgPrint": "Imprimir / guardar como PDF",
+  "ui.pkgColName": "Pacote",
+  "ui.pkgColVersion": "Versão",
+  "ui.pkgColDescr": "Descrição",
+  "ui.pkgColSettings": "Definições",
+  "ui.pkgSettingsCount": "{n} valores",
+  "ui.pkgOtherSections": "Outras definições de pacotes",
+  "ui.pkgReportTitle": "Pacotes pfSense instalados",
+  "ui.pkgReportFrom": "Ficheiro de origem: {file}",
+  "ui.pkgReportModel": "Modelo detetado: {model}",
+  "ui.pkgReportVersion": "Versão da configuração: {v}",
+  "ui.pkgReportDate": "Criado: {date}",
+  "ui.pkgReportCount": "Número de pacotes: {n}",
+  "ui.pkgReinstallHint": "Reinstale os pacotes em System > Package Manager no novo equipamento. As definições ficam na configuração e são retomadas após a instalação.",
+  "ui.pkgSaved": "{file} guardado."
 });

@@ -33,6 +33,8 @@ const DIR = process.argv[2] || path.resolve(__dirname, '..');
           const cfg2 = M.parseConfig(d2);
           const vl = {}; cfg2.vlans.forEach(x => vl[x.vlanif] = x);
           if (d2.querySelector('vif')) c.problems.push('<vif> present');
+          const pk = d => { const e = d.querySelector('pfsense > installedpackages'); return e ? new XMLSerializer().serializeToString(e) : ''; };
+          if (pk(d2) !== pk(doc)) c.problems.push('<installedpackages> changed');
           if (source.id !== target.id && d2.querySelector('interfaces switchif')) c.problems.push('<switchif> kept');
           const devs = new Set(target.ports.map(p => p.dev).concat(target.ports.map(p => p.base).filter(Boolean)));
           const pppPorts = {}; cfg2.ppps.forEach(p => pppPorts[p.ifname] = p.ports);

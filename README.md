@@ -26,7 +26,10 @@ It is a single static web page. **Your configuration never leaves your browser.*
 - **Rewrites what actually references hardware.** That means `<interfaces>`, `<vlans>` (in the correct `if`/`tag`/`vlanif` format), PPPoE ports (including PPPoE over a VLAN) and `lagg0` for the 7100. It removes `<switches>` and `<switchif>`, which belong to the old hardware.
 - **Validation before download.** It catches two untagged interfaces on one port, duplicate tags, and tags that collide with the target switch's internal VLANs. After rewriting, it also scans the whole file for any old device name that is left.
 - **Preview of every change** and of the resulting `<interfaces>` and `<vlans>` before you download.
-- **Extra tools:** edit interface name, IP and DHCP range; add a VLAN with interface, DHCP pool and allow rule; remove an interface together with its rules, DHCP, NAT and gateways.
+- **Remove what you don't need right in the mapping.** The ✕ on each row removes an interface together with its firewall rules, DHCP, NAT and gateways. That is handy when the target has fewer ports, for example when you drop a second LAN on the way to a 1100.
+- **Packages are left untouched.** `<installedpackages>` and all package settings pass through as-is. You get a warning listing them, plus a note if a removed interface is still referenced by a package.
+- **Export the package list.** The Packages tab lists every installed package with its version and which settings sections it has. Download it as a `.txt` file (named after your file, e.g. `backup122-packages.txt`) or print it / save it as PDF from the browser. Only names, versions and the number of settings are exported, never the setting values, so the list is safe to share.
+- **Extra tools:** edit interface name, IP and DHCP range, or add a VLAN with interface, DHCP pool and allow rule.
 - **12 languages**, picked from the browser language: English, Svenska, Norsk, Dansk, Suomi, Deutsch, Français, Español, Italiano, Nederlands, Polski, Português.
 - **The output file is named after the input:** `backup122.xml` becomes `backup122-migrated.xml`.
 
@@ -67,6 +70,7 @@ Port names were checked against the "Input and Output Ports" pages in Netgate's 
 
 - **Target is a 1100 or 7100:** the tool creates the internal VLANs (4090/4091/…) but not a switch configuration. Go to **Interfaces > Switches** and add VLAN groups for your own VLANs, with the CPU port tagged.
 - **Target is a 2100 or 3100:** VLANs on the LAN switch leave tagged on all four LAN ports (Port VLAN mode). Switch to 802.1q mode if you need per-port VLANs.
+- **Packages:** after a restore, pfSense reinstalls packages in the background, which can take several minutes. If a package does not come back or does not start, reinstall or reload it under **System > Package Manager**. Also check package settings that refer to interfaces (for example Suricata or pfBlockerNG) if you removed or renamed any.
 - Anything the tool lists under *Not affected* or *Check after migration*.
 
 ## Running it
@@ -103,7 +107,7 @@ Plain HTML and JavaScript with no build step.
 | `migrator.js` | Parsing, model detection, mapping, validation and XML rewriting (no UI code) |
 | `database.js` | Hardware models |
 | `i18n.js`, `lang/*.js` | Translations, one file per language |
-| `testconfigs/` | Synthetic configs for 1100 (two variants), 2100, 3100, 6100 and 7100 |
+| `testconfigs/` | Synthetic configs for 1100 (two variants), 2100, 3100, 4200 (with packages), 6100 and 7100 |
 | `test/` | Playwright tests and the test config generator |
 
 ```sh
@@ -112,7 +116,7 @@ npx playwright install chromium
 npm test
 ```
 
-`npm test` migrates every test config to every model (108 combinations). It checks that each interface ends up on a port that exists on the target, that every VLAN is defined correctly, that `lagg0` and the switch configuration are handled correctly, and that no interfaces or rules are lost. It also opens the page with 15 browser locales to check language detection.
+`npm test` migrates every test config to every model (126 combinations). It checks that each interface ends up on a port that exists on the target, that every VLAN is defined correctly, that `lagg0` and the switch configuration are handled correctly, that no interfaces or rules are lost, and that `<installedpackages>` is byte-for-byte unchanged. It also opens the page with 15 browser locales to check language detection, and checks the Packages tab, the TXT export and the print view.
 
 ## Contributing
 

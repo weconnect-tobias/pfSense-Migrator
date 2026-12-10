@@ -110,7 +110,9 @@
     if (kid(root, "encrypted_config") || /^-----BEGIN config\.xml/.test(root.textContent.trim()))
       throw new Error(t("m.encrypted"));
 
-    const cfg = { interfaces: [], vlans: [], laggs: [], ppps: [], qinqs: [], switches: null, version: text(root, "version") };
+    const cfg = { interfaces: [], vlans: [], laggs: [], ppps: [], qinqs: [], switches: null, version: text(root, "version"), packages: [] };
+    // Installed packages are passed through untouched; only listed so the user can be warned
+    kids(top(doc, "installedpackages"), "package").forEach(p => { const n = text(p, "name"); if (n) cfg.packages.push(n); });
 
     kids(top(doc, "interfaces")).forEach(n => {
       cfg.interfaces.push({
@@ -416,6 +418,7 @@
     }
     analysis.virtual.forEach(v => info.push(t("m.virtualNote", { name: v.descr, id: v.id, dev: v.dev, reason: v.reason })));
     analysis.notes.forEach(n => info.push(n));
+    if (cfg.packages.length) warnings.push(packageNote(cfg));
     if (sourceModel && sourceModel.id === targetModel.id) info.push(t("m.sameModel"));
     return { errors, warnings, info };
   }
@@ -565,6 +568,7 @@
       if (walker) { let n = walker.nextNode(); while (n) { check(n); n = walker.nextNode(); } }
       else out.documentElement.querySelectorAll("*").forEach(check);
     }
+    if (cfg.packages.length) warnings.push(packageNote(cfg));
     return { doc: out, changes, warnings };
   }
 
@@ -629,6 +633,75 @@
     return { id, vlanif };
   }
 
+  /**
+   * List installed packages: [{name, version, descr, website, settings: [{section, values}]}] plus
+   * settings sections that could not be tied to a package. Only names and counts, never values
+   * (package settings can hold passwords and keys).
+   */
+  function listPackages(doc) {
+    const ip = top(doc, "installedpackages");
+    if (!ip) return { packages: [], other: [] };
+    const norm = x => String(x || "").toLowerCase().replace(/^pfsense-pkg-/, "").replace(/[^a-z0-9]/g, "");
+    const leafCount = el => el.children.length ? Array.from(el.children).reduce((n, c) => n + leafCount(c), 0) : 1;
+    const packages = kids(ip, "package").map(p => ({
+      name: text(p, "name"), version: text(p, "version"), descr: text(p, "descr"), website: text(p, "website"),
+      configurationfile: text(p, "configurationfile"), settings: []
+    })).filter(p => p.name);
+    const other = [];
+    kids(ip).filter(el => el.nodeName !== "package" && el.nodeName !== "service").forEach(el => {
+      const sec = norm(el.nodeName);
+      const entry = { section: el.nodeName, values: leafCount(el) };
+      const owner = packages.find(p => {
+        const n = norm(p.name), cf = norm((p.configurationfile || "").replace(/\.xml$/i, ""));
+        return sec === n || sec === cf || (n.length > 2 && sec.startsWith(n)) || (cf.length > 2 && sec.startsWith(cf));
+      });
+      (owner ? owner.settings : other).push(entry);
+    });
+    return { packages, other };
+  }
+
+  /** Plain-text report of installed packages. labels: translated strings from the UI. */
+  function packagesText(doc, meta) {
+    const { packages, other } = listPackages(doc);
+    const L = [];
+    const line = "=".repeat(60);
+    L.push(t("ui.pkgReportTitle"), line);
+    if (meta.file) L.push(t("ui.pkgReportFrom", { file: meta.file }));
+    if (meta.model) L.push(t("ui.pkgReportModel", { model: meta.model }));
+    if (meta.version) L.push(t("ui.pkgReportVersion", { v: meta.version }));
+    L.push(t("ui.pkgReportDate", { date: meta.date || new Date().toISOString().slice(0, 16).replace("T", " ") }));
+    L.push(t("ui.pkgReportCount", { n: packages.length }), "");
+    if (!packages.length) L.push(t("ui.pkgNone"));
+    packages.forEach((p, i) => {
+      L.push(`${i + 1}. ${p.name}${p.version ? "  " + p.version : ""}`);
+      if (p.descr) L.push("   " + p.descr.replace(/\s+/g, " "));
+      if (p.website) L.push("   " + p.website);
+      if (p.settings.length) L.push("   " + t("ui.pkgColSettings") + ": " + p.settings.map(x => `${x.section} (${t("ui.pkgSettingsCount", { n: x.values })})`).join(", "));
+      L.push("");
+    });
+    if (other.length) {
+      L.push(t("ui.pkgOtherSections") + ":");
+      other.forEach(x => L.push(`   - ${x.section} (${t("ui.pkgSettingsCount", { n: x.values })})`));
+      L.push("");
+    }
+    L.push(line, t("ui.pkgReinstallHint"));
+    return L.join("\n") + "\n";
+  }
+
+  function packageNote(cfg) {
+    return t("m.packages", { n: cfg.packages.length, names: cfg.packages.join(", ") });
+  }
+
+  /** Remove a VLAN definition that is not assigned to any interface. */
+  function removeVlan(doc, vlanif) {
+    const removed = [];
+    kids(top(doc, "vlans"), "vlan").forEach(v => {
+      if ((text(v, "vlanif") || text(v, "if") + "." + text(v, "tag")) === vlanif) { v.parentNode.removeChild(v); removed.push(t("p.vlan", { dev: vlanif })); }
+    });
+    if (!removed.length) throw new Error(t("m.notFound", { id: vlanif }));
+    return removed;
+  }
+
   function purgeInterface(doc, ifaceId) {
     const removed = [];
     const ifs = top(doc, "interfaces");
@@ -657,11 +730,14 @@
       kids(nat, "onetoone").forEach(r => { if (hasIf(r, "interface")) { r.parentNode.removeChild(r); removed.push(t("p.onetoone", { descr: text(r, "descr") })); } });
     }
     kids(top(doc, "gateways"), "gateway_item").forEach(g => { if (text(g, "interface") === ifaceId) { g.parentNode.removeChild(g); removed.push(t("p.gateway", { name: text(g, "name") })); } });
+    // Package settings are left alone, but say so if a package still refers to the interface
+    const pk = top(doc, "installedpackages");
+    if (pk && Array.from(pk.querySelectorAll("*")).some(e => !e.children.length && e.textContent.split(/[\s,]+/).includes(ifaceId))) removed.push(t("p.pkgRef", { id: ifaceId }));
     return removed;
   }
 
   const api = { parseConfig, detectModels, analyze, suggestPortMap, defaultPlan, resolveItem, validate, applyPlan, serialize,
-    updateInterface, addVlanInterface, purgeInterface, customModel, modelById, devKind, portVlanParent };
+    updateInterface, addVlanInterface, purgeInterface, removeVlan, listPackages, packagesText, customModel, modelById, devKind, portVlanParent };
   root.NetgateMigrator = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

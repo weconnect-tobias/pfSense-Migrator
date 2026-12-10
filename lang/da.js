@@ -88,6 +88,11 @@ I18N.add("da", "Dansk", {
   "ui.confirmWanLan": "Fjern {id}? Det er usædvanligt og kan lukke dig ude.",
   "ui.removed": "Fjernet ({n})",
 
+  "ui.removeRow": "Fjern dette interface",
+  "ui.confirmRemoveRow": "Fjern {name}? Dets firewallregler, DHCP, NAT og gateways fjernes også.",
+  "ui.removedRow": "{name} fjernet ({n} dele).",
+  "m.packages": "Konfigurationen indeholder {n} pakker ({names}). De bevares i filen, og pfSense geninstallerer dem i baggrunden efter gendannelsen, hvilket kan tage flere minutter. Hvis en pakke ikke kommer tilbage eller ikke starter, så geninstaller eller genindlæs den under System > Package Manager.",
+
   "cat.desktopSwitch": "Desktop (ARM, intern switch)",
   "cat.desktop": "Desktop",
   "cat.desktopLegacy": "Desktop (ældre)",
@@ -153,5 +158,25 @@ I18N.add("da", "Dansk", {
   "p.outNat": "udgående NAT {descr}",
   "p.portFwd": "port forward {descr}",
   "p.onetoone": "1:1 NAT {descr}",
-  "p.gateway": "gateway {name}"
+  "p.pkgRef": "Bemærk: pakkeindstillinger henviser stadig til {id}. Kontrollér dem efter gendannelsen.",
+  "p.gateway": "gateway {name}",
+  "ui.tabPackages": "Pakker",
+  "ui.pkgIntro": "Alle pakker, der er installeret i den indlæste konfiguration. Eksportér listen som tekstfil, eller udskriv / gem som PDF. Kun navne, versioner og antal indstillinger vises, aldrig selve værdierne.",
+  "ui.pkgNone": "Der blev ikke fundet installerede pakker i denne konfiguration.",
+  "ui.pkgExportTxt": "Eksportér som TXT",
+  "ui.pkgPrint": "Udskriv / gem som PDF",
+  "ui.pkgColName": "Pakke",
+  "ui.pkgColVersion": "Version",
+  "ui.pkgColDescr": "Beskrivelse",
+  "ui.pkgColSettings": "Indstillinger",
+  "ui.pkgSettingsCount": "{n} værdier",
+  "ui.pkgOtherSections": "Andre pakkeindstillinger",
+  "ui.pkgReportTitle": "Installerede pfSense-pakker",
+  "ui.pkgReportFrom": "Kildefil: {file}",
+  "ui.pkgReportModel": "Genkendt model: {model}",
+  "ui.pkgReportVersion": "Konfigurationsversion: {v}",
+  "ui.pkgReportDate": "Oprettet: {date}",
+  "ui.pkgReportCount": "Antal pakker: {n}",
+  "ui.pkgReinstallHint": "Geninstallér pakkerne under System > Package Manager på den nye enhed. Indstillingerne bliver i konfigurationen og indlæses igen efter installationen.",
+  "ui.pkgSaved": "Gemte {file}."
 });

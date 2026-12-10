@@ -88,6 +88,11 @@ I18N.add("nb", "Norsk", {
   "ui.confirmWanLan": "Fjerne {id}? Det er uvanlig og kan låse deg ute.",
   "ui.removed": "Fjernet ({n})",
 
+  "ui.removeRow": "Fjern dette grensesnittet",
+  "ui.confirmRemoveRow": "Fjerne {name}? Brannmurregler, DHCP, NAT og gatewayer for det fjernes også.",
+  "ui.removedRow": "{name} fjernet ({n} deler).",
+  "m.packages": "Konfigurasjonen inneholder {n} pakker ({names}). De beholdes i filen, og pfSense installerer dem på nytt i bakgrunnen etter gjenopprettingen, noe som kan ta flere minutter. Hvis en pakke ikke kommer tilbake eller ikke starter, installer den på nytt eller last den inn igjen under System > Package Manager.",
+
   "cat.desktopSwitch": "Desktop (ARM, intern svitsj)",
   "cat.desktop": "Desktop",
   "cat.desktopLegacy": "Desktop (eldre)",
@@ -153,5 +158,25 @@ I18N.add("nb", "Norsk", {
   "p.outNat": "utgående NAT {descr}",
   "p.portFwd": "port forward {descr}",
   "p.onetoone": "1:1 NAT {descr}",
-  "p.gateway": "gateway {name}"
+  "p.pkgRef": "Merk: pakkeinnstillinger refererer fortsatt til {id}. Kontroller dem etter gjenopprettingen.",
+  "p.gateway": "gateway {name}",
+  "ui.tabPackages": "Pakker",
+  "ui.pkgIntro": "Alle pakker som er installert i den innlastede konfigurasjonen. Eksporter listen som tekstfil, eller skriv ut / lagre som PDF. Bare navn, versjoner og antall innstillinger vises, aldri selve verdiene.",
+  "ui.pkgNone": "Fant ingen installerte pakker i denne konfigurasjonen.",
+  "ui.pkgExportTxt": "Eksporter som TXT",
+  "ui.pkgPrint": "Skriv ut / lagre som PDF",
+  "ui.pkgColName": "Pakke",
+  "ui.pkgColVersion": "Versjon",
+  "ui.pkgColDescr": "Beskrivelse",
+  "ui.pkgColSettings": "Innstillinger",
+  "ui.pkgSettingsCount": "{n} verdier",
+  "ui.pkgOtherSections": "Andre pakkeinnstillinger",
+  "ui.pkgReportTitle": "Installerte pfSense-pakker",
+  "ui.pkgReportFrom": "Kildefil: {file}",
+  "ui.pkgReportModel": "Gjenkjent modell: {model}",
+  "ui.pkgReportVersion": "Konfigversjon: {v}",
+  "ui.pkgReportDate": "Opprettet: {date}",
+  "ui.pkgReportCount": "Antall pakker: {n}",
+  "ui.pkgReinstallHint": "Installer pakkene på nytt under System > Package Manager på den nye enheten. Innstillingene ligger igjen i konfigurasjonen og leses inn igjen etter installasjonen.",
+  "ui.pkgSaved": "Lagret {file}."
 });
