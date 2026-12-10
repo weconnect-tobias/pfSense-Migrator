@@ -55,7 +55,7 @@ Se tabellen i [README.md](README.md#supported-hardware). Modellerna finns i [`da
 
 ## Köra verktyget
 
-**GitHub Pages:** Settings > Pages > *Deploy from a branch* > `main` och `/ (root)`. Sidan hamnar på `https://<användare>.github.io/pfsense-migrator/`.
+**GitHub Pages:** Settings > Pages > *Deploy from a branch* > `main` och `/ (root)`. Sidan hamnar på `https://weconnect-tobias.github.io/pfsense-migrator/`.
 
 **Lokalt:** öppna `index.html` i en webbläsare. Ingen server, inget byggsteg och ingen internetanslutning behövs.
 
